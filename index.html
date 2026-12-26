@@ -107,6 +107,7 @@ code{background:#8883;padding:0 3px;border-radius:3px}
 <select class="co"><option>Ilfan · HQ</option></select><button class="ib2" onclick="go(cur)" title="Segarkan kamera">⟳</button><button class="av" onclick="openM()" title="Pengaturan">B</button><button class="kl" onclick="resetChat()">Bersihkan</button></header>
 <div class="ct"><section class="card rc" id="rch"></section>
 <section class="card pj"><div class="br"><select id="psel" onchange="pindah(this.value)"></select><button class="ib" onclick="baruP()">+ Proyek Baru</button><button class="ib" onclick="hapusP()">Hapus Proyek</button><button class="ib" onclick="expB()">Export Backup (.json)</button><button class="ib" onclick="$('imf').click()">Import Backup (.json)</button><input type="file" id="imf" accept=".json" hidden onchange="impB(event)"></div>
+<div class="br"><button class="ib" onclick="chatBaru()">+ Chat Baru</button></div><details><summary>Riwayat Chat</summary><div id="pchat"></div></details>
 <b>Memori Proyek / Data Tetap</b><textarea id="pmem" rows="3" placeholder="Nama, warna, aturan, struktur database, dll."></textarea>
 <b>Log Progres Terakhir</b><div id="plog"></div><details><summary>Riwayat Versi Kode</summary><div id="pver"></div></details><details><summary>File di Kode Aktif</summary><div id="pfile"></div></details><small id="puse"></small></section>
 <div class="tt"><div><h2>Kantor Ilfan · 3D</h2><p>Dibagi menurut alur kerja: GF untuk tamu dan klien (resepsionis, ruang tamu, meeting klien dan showroom), Lantai 1 untuk AI Agent Hub dan tim delivery tepat di atas lobi, Lantai 2 untuk arah, kontrol dan produk, dan rooftop untuk taman, kafe beratap, mushola, wudu &amp; toilet, gym, serta ruang billiard. Lift melayani semua lantai.</p></div><button class="fs" onclick="fsc()">⛶ Layar penuh</button></div>
@@ -439,7 +440,7 @@ function addMsg(role,text,who){const a=ALL.find(x=>x.n===who)||RESI,u=role=='u',
 function feed(who,text){const a=ALL.find(x=>x.n===who)||RESI,d=document.createElement('div');d.className='m';
  d.innerHTML=`<div class="s" style="--c:${a.c}">${a.e}</div><div class="t"><b style="font-size:11px">${a.n}</b><br>${esc(text)}<small>${hm()}</small></div>`;$('p1').appendChild(d);$('p1').scrollTop=1e9;
  if(!$('t1').classList.contains('on'))$('dot').style.display='inline-block';bub(a.id,text,3500)}
-function save(r,t,w){H.push({r,t:t.slice(0,150000),w});H=H.slice(-60);while(JSON.stringify(H).length>1.2e6&&H.length>2)H.shift();P.chatHistory=H;sp()}
+function save(r,t,w){H.push({r,t:t.slice(0,150000),w});const baruJudul=r=='u';H=H.slice(-60);while(JSON.stringify(H).length>1.2e6&&H.length>2)H.shift();P.chatHistory=H;sp();if(baruJudul)panel()}
 const facts=()=>PS.hq_facts||'';
 const factsTxt=()=>facts()?`\n\n[FAKTA PERMANEN DARI BOS - wajib dipakai persis, jangan diubah atau dikarang]\n${facts()}`:'';
 function saveFacts(a){if(!Array.isArray(a))return;const l=a.map(x=>String(x).trim().slice(0,300)).filter(Boolean).slice(0,60),old=facts().split('\n').filter(Boolean).length;if(l.length&&l.length>=old)PS.hq_facts=l.join('\n')}
@@ -519,13 +520,13 @@ function saveM(){{const o={};KG.forEach(g=>{o[g.id]=[...document.querySelectorAl
 $('in').addEventListener('keydown',e=>{if(e.key=='Enter'&&!e.shiftKey&&!matchMedia('(pointer:coarse)').matches){e.preventDefault();send()}});
 /* ===== multi-proyek, versi, backup ===== */
 const jp=(t,d)=>{try{return JSON.parse(t)??d}catch{return d}};
-const baruObj=n=>({id:'p'+Date.now().toString(36),projectName:n,projectMemory:'',latestCode:'',patches:'',versions:[],vn:0,progressLog:'',chatHistory:[],facts:'',journal:'[]',files:'',refs:'[]'});
+const baruObj=n=>({id:'p'+Date.now().toString(36),projectName:n,projectMemory:'',latestCode:'',patches:'',versions:[],vn:0,progressLog:'',chatHistory:[],chats:[],chatId:0,facts:'',journal:'[]',files:'',refs:'[]'});
 const idx=()=>jp(LS.hq_pidx,[]);
 let P;
 let BASI=false;
 function sp(){if(BASI)return false;for(;;){try{LS['hq_p_'+P.id]=JSON.stringify(P);return true}catch{const i=P.versions.findIndex(v=>!v.pin);if(i<0){alert('Penyimpanan browser penuh. Export backup, lalu hapus proyek atau pin yang tidak perlu.');return false}P.versions.splice(i,1)}}}
 function rapi(o,id){const p=baruObj('Proyek');for(const k in p)if(o&&typeof o[k]==typeof p[k]&&Array.isArray(o[k])==Array.isArray(p[k]))p[k]=o[k];p.id=id;
- p.chatHistory=p.chatHistory.filter(x=>x&&typeof x.t=='string');p.versions=p.versions.filter(v=>v&&typeof v.code=='string').map(v=>({n:+v.n||0,t:String(v.t||''),who:String(v.who||''),pin:!!v.pin,code:v.code,patches:String(v.patches||'')}));return p}
+ const bersih=L=>L.filter(x=>x&&typeof x.t=='string');p.chatHistory=bersih(p.chatHistory);p.chats=p.chats.filter(c=>c&&Array.isArray(c.msgs)).map(c=>({id:+c.id||0,ts:+c.ts||0,msgs:bersih(c.msgs)}));p.versions=p.versions.filter(v=>v&&typeof v.code=='string').map(v=>({n:+v.n||0,t:String(v.t||''),who:String(v.who||''),pin:!!v.pin,code:v.code,patches:String(v.patches||'')}));return p}
 function muatP(id){const raw=LS['hq_p_'+id],o=jp(raw,null);if(raw&&!o){try{LS['hq_rusak_'+id]=raw}catch{}alert('Data proyek rusak. Salinan mentahnya disimpan di hq_rusak_'+id)}P=rapi(o,id);LS.hq_pid=id}
 addEventListener('storage',e=>{if(BASI||!P||!(e.key===null||e.key=='hq_pidx'||e.key=='hq_p_'+P.id))return;BASI=true;const d=document.createElement('div');d.id='basi';d.style.cssText='position:fixed;left:8px;right:8px;top:8px;z-index:9998;background:#b91c1c;color:#fff;padding:12px;border-radius:10px';d.innerHTML='Proyek ini diubah di tab lain. Tab ini berhenti menyimpan agar tidak menimpa. <button class="ib" style="color:#000" onclick="location.reload()">Muat ulang</button>';document.body.appendChild(d)});
 function tambahP(p){P=p;if(sp()){LS.hq_pidx=JSON.stringify([...idx(),p.id]);LS.hq_pid=p.id}}
@@ -557,7 +558,14 @@ function konteks(baru){const u=H.map(x=>x.r).lastIndexOf('u'),out=[];
 const ingat=()=>`\n\n[MEMORI PROYEK / DATA TETAP: ${P.projectName}]\n${P.projectMemory||'-'}\n\n[LOG PROGRES]\n${P.progressLog||'-'}`;
 const MUTLAK='\n\nATURAN MUTLAK CODING: Langsung berikan kode inti yang diminta tanpa kata pengantar, tanpa penjelasan panjang, dan tanpa basa-basi. Dilarang menambah fitur, animasi, atau library di luar instruksi. Tulis kode sependek, sebersih, dan seefisien mungkin. Saat revisi, pertahankan 100% kode lama yang sudah benar dan ubah hanya bagian yang diminta. Di baris paling bawah di luar blok kode, tulis tag [LOG: ringkasan perubahan maksimal 2 baris].';
 function buang(i){if(busy)return alert('Tunggu agen selesai.');const L=blok(P.latestCode);if(!L[i]||!confirm('Buang '+L[i].f+' dari kode aktif? Versi lama tetap tersimpan.'))return;L.splice(i,1);P.latestCode=rakit(L);sp();panel()}
-function panel(){$('pfile').innerHTML=blok(P.latestCode).map((b,i)=>`<div class="vr"><span>${esc(b.f)}</span><button class="ib" onclick="buang(${i})">Buang</button></div>`).join('')||'<small>Kosong.</small>';
+const judul=m=>{const u=m.find(x=>x.r=='u');return u?u.t.split('\n')[0].slice(0,45):'Chat baru'};
+const sibuk=()=>{if(busy||muat||BASI){alert('Tunggu proses selesai atau muat ulang tab.');return true}return false};
+function arsip(){if(P.chatHistory.some(x=>x.r=='u'))P.chats.unshift({id:P.chatId||Date.now(),ts:Date.now(),msgs:P.chatHistory});P.chatHistory=[];P.chatId=0}
+function chatBaru(){if(sibuk()||!P.chatHistory.some(x=>x.r=='u'))return;if(P.chats.length>=30&&!confirm('Riwayat sudah 30 chat. Chat paling lama akan dihapus. Lanjutkan?'))return;arsip();P.chats=P.chats.slice(0,30);P.chatId=Date.now();sp();tampilP()}
+function bukaChat(id){if(sibuk())return;const c=P.chats.find(x=>x.id==id);if(!c)return;P.chats=P.chats.filter(x=>x!==c);arsip();P.chatHistory=c.msgs;P.chatId=c.id;sp();tampilP()}
+function hapusChat(id){if(sibuk()||!confirm('Hapus chat ini?'))return;P.chats=P.chats.filter(x=>x.id!=id);sp();panel()}
+function panel(){$('pchat').innerHTML=`<div class="vr"><span><b>${esc(judul(P.chatHistory))}</b> · sedang dibuka</span></div>`+P.chats.map(c=>`<div class="vr"><span>${esc(judul(c.msgs))} · ${new Date(c.ts).toLocaleDateString('id-ID')}</span><button class="ib" onclick="bukaChat(${c.id})">Buka</button><button class="ib" onclick="hapusChat(${c.id})">Hapus</button></div>`).join('');
+ $('pfile').innerHTML=blok(P.latestCode).map((b,i)=>`<div class="vr"><span>${esc(b.f)}</span><button class="ib" onclick="buang(${i})">Buang</button></div>`).join('')||'<small>Kosong.</small>';
  let n=0;for(let i=0;i<LS.length;i++){const k=LS.key(i);n+=k.length+(LS.getItem(k)||'').length}$('puse').textContent='Penyimpanan terpakai: '+(n/1e6).toFixed(2)+' juta karakter'+(n>4e6?' · hampir penuh, segera export backup':'');
  $('psel').innerHTML=idx().map(id=>`<option value="${id}">${esc((id==P.id?P:jp(LS['hq_p_'+id],{})).projectName||'Proyek')}</option>`).join('');$('psel').value=P.id;$('pmem').value=P.projectMemory;$('plog').textContent=P.progressLog||'Belum ada progres.';
  $('pver').innerHTML=[...P.versions].reverse().map(v=>`<div class="vr"><span>${v.pin?'⭐ ':''}<b>v.${+v.n}</b> · ${esc(v.t)} · ${esc(v.who)}${v.code===P.latestCode&&v.patches===P.patches?' · aktif':''}</span><button class="ib" onclick="vPin(${+v.n})">${v.pin?'Lepas Pin':'Pin ⭐'}</button><button class="ib" onclick="vRes(${+v.n})">Restore</button><button class="ib" onclick="vCp(${+v.n},this)">Salin</button><button class="ib" onclick="vDl(${+v.n})">Unduh</button></div>`).join('')||'<small>Belum ada versi.</small>'}
