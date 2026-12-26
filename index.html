@@ -94,6 +94,7 @@ code{background:#8883;padding:0 3px;border-radius:3px}
 @media(max-width:900px){.app{grid-template-columns:1fr}.sb{position:fixed;inset:0 auto 0 0;width:250px;transform:translateX(-102%);transition:transform .25s}.sb.open{transform:none;box-shadow:0 0 40px #0008}.hb{display:block}
 .hd{padding:10px 14px;gap:8px}.sr,.co,.th,.kl,.ht small{display:none}.ct{padding:12px 12px 24px}.tt{flex-direction:column}.rc{flex-wrap:nowrap;overflow-x:auto}.ch{white-space:nowrap}
 .gr{grid-template-columns:1fr;height:auto}#st{height:58dvh}.rp{height:82dvh}.ctl{gap:8px;padding:6px 8px;font-size:11px}.ctl label span,.ctl .rp2{display:none}.vw{display:none}.pill button{padding:6px 8px;font-size:11px}#md{top:10px;left:10px}#sel{top:56px;right:auto;left:10px}#hint{top:104px}}
+.pj{padding:12px 16px;display:flex;flex-direction:column;gap:8px}.pj .br{display:flex;flex-wrap:wrap;gap:6px}.pj select,.pj textarea{border:1px solid var(--line);border-radius:9px;padding:8px;font:inherit;background:var(--bg);color:var(--ink);width:100%}.pj select{flex:1;width:auto;min-width:140px}.pj summary{cursor:pointer;font-weight:600}#plog{white-space:pre-wrap;font-size:12px;color:var(--mut)}.vr{display:flex;flex-wrap:wrap;gap:5px;align-items:center;padding:6px 0;border-bottom:1px solid var(--line)}.vr span{margin-right:auto}.vr .ib{padding:4px 8px;font-size:11px}
 </style></head><body><div class="app">
 <aside class="sb" id="sb"><div class="lg"><svg width="38" height="38" viewBox="0 0 38 38"><rect width="38" height="38" rx="10" fill="#2563eb"/><path d="M13 9h12v4h-4v12h4v4H13v-4h4V13h-4z" fill="#fff"/></svg><div><b>ILFAN</b><small>GLOBAL TECH NETWORK</small></div></div>
 <div class="wk">WORKSPACE</div><nav id="nav"></nav>
@@ -105,6 +106,9 @@ code{background:#8883;padding:0 3px;border-radius:3px}
 <div class="th"><button id="u0" onclick="setUI(1)">🌙</button><button id="u1" class="on" onclick="setUI(0)">☀️</button></div>
 <select class="co"><option>Ilfan · HQ</option></select><button class="ib2" onclick="go(cur)" title="Segarkan kamera">⟳</button><button class="av" onclick="openM()" title="Pengaturan">B</button><button class="kl" onclick="resetChat()">Bersihkan</button></header>
 <div class="ct"><section class="card rc" id="rch"></section>
+<section class="card pj"><div class="br"><select id="psel" onchange="pindah(this.value)"></select><button class="ib" onclick="baruP()">+ Proyek Baru</button><button class="ib" onclick="hapusP()">Hapus Proyek</button><button class="ib" onclick="expB()">Export Backup (.json)</button><button class="ib" onclick="$('imf').click()">Import Backup (.json)</button><input type="file" id="imf" accept=".json" hidden onchange="impB(event)"></div>
+<b>Memori Proyek / Data Tetap</b><textarea id="pmem" rows="3" placeholder="Nama, warna, aturan, struktur database, dll."></textarea>
+<b>Log Progres Terakhir</b><div id="plog"></div><details><summary>Riwayat Versi Kode</summary><div id="pver"></div></details><details><summary>File di Kode Aktif</summary><div id="pfile"></div></details><small id="puse"></small></section>
 <div class="tt"><div><h2>Kantor Ilfan · 3D</h2><p>Dibagi menurut alur kerja: GF untuk tamu dan klien (resepsionis, ruang tamu, meeting klien dan showroom), Lantai 1 untuk AI Agent Hub dan tim delivery tepat di atas lobi, Lantai 2 untuk arah, kontrol dan produk, dan rooftop untuk taman, kafe beratap, mushola, wudu &amp; toilet, gym, serta ruang billiard. Lift melayani semua lantai.</p></div><button class="fs" onclick="fsc()">⛶ Layar penuh</button></div>
 <div class="gr"><div id="st"><canvas id="cv"></canvas><div id="lbls"></div>
 <div class="pill" id="md"><button class="on" onclick="setT(0)">◔ Otomatis</button><button onclick="setT(1)">☼ Siang</button><button onclick="setT(2)">◒ Senja</button><button onclick="setT(3)">☾ Malam</button></div>
@@ -128,7 +132,7 @@ code{background:#8883;padding:0 3px;border-radius:3px}
 <div style="display:flex;gap:6px;justify-content:flex-end"><button class="ib" onclick="mod.style.display='none'">Batal</button><button class="snd" onclick="saveM()">Simpan</button></div></div></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
-const $=id=>document.getElementById(id),sleep=ms=>new Promise(r=>setTimeout(r,ms)),LS=localStorage,DEF_MODEL='gemini-3.6-flash',MODELS=[['gemini-3.6-flash','Gemini 3.6 Flash (disarankan)'],['gemini-3.8-flash','Gemini 3.8 Flash (lebih baru)'],['gemini-3.5-flash-lite','Gemini 3.5 Flash-Lite (hemat)']],model=()=>LS.hq_model||DEF_MODEL;
+const $=id=>document.getElementById(id),sleep=ms=>new Promise(r=>setTimeout(r,ms)),LS=localStorage,DEF_MODEL='gemini-3.6-flash',MODELS=[['gemini-3.6-flash','Gemini 3.6 Flash (disarankan)'],['gemini-3.8-flash','Gemini 3.8 Flash (lebih baru)'],['gemini-3.5-flash-lite','Gemini 3.5 Flash-Lite (hemat)']],model=()=>/^[\w.\-]+$/.test(LS.hq_model||'')?LS.hq_model:DEF_MODEL;
 const AG=[
 {id:'debug',n:'Dito',e:'🐞',c:'#e5484d',r:'Debugger',cmd:'/debug',d:'Analisis kode untuk bug, kesalahan logika, error sintaks. Jelaskan penyebab singkat lalu beri kode perbaikan lengkap.'},
 {id:'fullcode',n:'Fika',e:'⌨️',c:'#3b82f6',r:'Full Coder',cmd:'/fullcode',d:'Berikan kode lengkap 100% awal sampai akhir tanpa penyingkatan, siap copy-paste.'},
@@ -138,9 +142,10 @@ const AG=[
 {id:'database',n:'Dara',e:'🗄️',c:'#0ea5e9',r:'Database',cmd:'/database',d:'Rancang skema MySQL, query PDO aman (prepared statement), dan fungsi CRUD PHP native. Beri kode siap pakai.'},
 {id:'ui',n:'Uli',e:'🎨',c:'#ec4899',r:'UI/CSS',cmd:'/ui',d:'Buat dan perbaiki tampilan HTML/CSS/JS vanilla yang rapi dan responsif di HP, tanpa framework.'}];
 const RESI={id:'resi',n:'Resi',e:'👩‍💼',c:'#D97757',r:'Resepsionis'},ALL=[RESI,...AG];
-let S={},tok=JSON.parse(LS.hq_tok||'{}'),done=+LS.hq_done||0,H=JSON.parse(LS.hq_hist||'[]'),files=[],busy=false,cur=0;
+let S={},tok={},done=+LS.hq_done||0,H=[],files=[],busy=false,cur=0;
 ALL.forEach(a=>S[a.id]={st:'idle',p:0});
-let imgs=[],refs=[],muat=0;try{refs=JSON.parse(LS.hq_refs||'[]')}catch{}
+try{const o=JSON.parse(LS.hq_tok||'{}');ALL.forEach(a=>{if(+o?.[a.id]>0)tok[a.id]=+o[a.id]})}catch{}
+let imgs=[],refs=[],muat=0;
 /* ===== 3D ===== */
 const FH=3.8,W=36,D=24,GOLD=0x8d8f94,LX=16.2,LZ=-10.2,EX=8.6,NF=4,FY=f=>(f-1)*EX,FN=['','GF','Lantai 1','Lantai 2','Rooftop'];
 const cv=$('cv'),scene=new THREE.Scene();scene.background=new THREE.Color(0x0a1230);scene.fog=new THREE.Fog(0x0a1230,180,420);
@@ -374,15 +379,23 @@ function loop(now){requestAnimationFrame(loop);if(!R)return;
  R.render(scene,camr);lbls();
  if(now-ct>1000){ct=now;$('clk').textContent=tmode==0?fm(WIB()):['','12.00 WIB','17.45 WIB','21.30 WIB'][tmode]}}
 /* ===== UI & logika ===== */
-const esc=s=>s.replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const EXT={html:'html',htm:'html',css:'css',js:'js',javascript:'js',json:'json',php:'php',sql:'sql',py:'py',python:'py',md:'md',txt:'txt',xml:'xml',ts:'ts',jsx:'jsx',sh:'sh',bash:'sh'};
-const fname=info=>{const t=(info||'').trim().split(/\s+/);const f=t.find(x=>/^[\w\-.]+\.[A-Za-z0-9]{1,5}$/.test(x));if(f)return f;return 'kode.'+(EXT[(t[0]||'').toLowerCase()]||'txt')};
-function codeBlk(p){const f=fname(p.split('\n')[0]),h=/\.html?$/i.test(f);return `<div class="code"><button class="cp" onclick="cp(this)">Salin</button><button class="cp dl" data-f="${f}" onclick="dl(this)">Unduh</button>${h?'<button class="cp pv" onclick="pv(this)">Lihat</button>':''}<pre>${esc(p.replace(/^[^\n]*\n/,''))}</pre></div>`}
+const fname=info=>{let t=String(info||'').trim();const a=t.split(/\s+/),lang=(a[0]||'').toLowerCase();if(a.length>1&&Object.hasOwn(EXT,lang))t=t.slice(a[0].length).trim();
+ if(/^[\w\- .()\/\[\]@]*\.[A-Za-z0-9]{1,8}$/.test(t)&&!t.includes('..'))return t;return 'kode.'+(Object.hasOwn(EXT,lang)?EXT[lang]:'txt')};
+function codeBlk(p){const f=fname(p.split('\n')[0]),h=/\.html?$/i.test(f);return `<div class="code"><button class="cp" onclick="cp(this)">Salin</button><button class="cp dl" data-f="${esc(f)}" onclick="dl(this)">Unduh</button>${h?'<button class="cp pv" onclick="pv(this)">Lihat</button>':''}<pre>${esc(p.replace(/^[^\n]*\n/,''))}</pre></div>`}
 const codeTxt=b=>b.parentNode.querySelector('pre').textContent;
-function dl(b){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([codeTxt(b)],{type:'application/octet-stream'}));a.download=b.dataset.f||'kode.txt';document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1500);b.textContent='Terunduh';setTimeout(()=>b.textContent='Unduh',1500)}
+function dl(b){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([codeTxt(b)],{type:'application/octet-stream'}));a.download=(b.dataset.f||'kode.txt').replace(/\//g,'_');document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1500);b.textContent='Terunduh';setTimeout(()=>b.textContent='Unduh',1500)}
 function pv(b){const w=document.createElement('div');w.style.cssText='position:fixed;inset:0;z-index:9999;background:#fff;display:flex;flex-direction:column';const x=document.createElement('button');x.textContent='✕ Tutup pratinjau';x.style.cssText='padding:12px';x.onclick=()=>w.remove();const f=document.createElement('iframe');f.setAttribute('sandbox','allow-scripts allow-forms allow-modals');f.style.cssText='flex:1;border:0';const tiru='<script>for(const n of["localStorage","sessionStorage"]){const m=new Map();Object.defineProperty(window,n,{value:new Proxy({getItem:k=>m.has(k)?m.get(k):null,setItem:(k,v)=>m.set(k,String(v)),removeItem:k=>m.delete(k),clear:()=>m.clear(),key:i=>[...m.keys()][i]??null,get length(){return m.size}},{get:(o,k)=>k in o?o[k]:m.get(k),set:(o,k,v)=>(m.set(k,String(v)),true),deleteProperty:(o,k)=>(m.delete(k),true)})})}<\/script>',h=codeTxt(b),p=h.match(/<head[^>]*>|<!doctype[^>]*>/i),at=p?p.index+p[0].length:0;f.srcdoc=h.slice(0,at)+tiru+h.slice(at);w.append(x,f);document.body.appendChild(w)}
-const md=t=>t.split('```').map((p,i)=>i%2?codeBlk(p):esc(p).replace(/`([^`\n]+)`/g,'<code>$1</code>').replace(/\*\*(.+?)\*\*/g,'<b>$1</b>').replace(/\n/g,'<br>')).join('');
-function cp(b){navigator.clipboard.writeText(codeTxt(b));b.textContent='Tersalin';setTimeout(()=>b.textContent='Salin',1200)}
+function pecah(t){const out=[];let buf=[],b=null,d=0;const teks=()=>{if(buf.length)out.push({code:false,t:buf.join('\n')});buf=[]};
+ for(const l of String(t??'').split('\n')){const m=l.match(/^\s{0,3}(`{3,})([^`]*)$/);
+  if(!b){if(m){teks();b={code:true,f:m[1].length,info:m[2].trim(),L:[],closed:false};d=0}else buf.push(l);continue}
+  if(m&&m[1].length>=b.f){if(!m[2].trim()){if(!d){b.closed=true;out.push(b);b=null;continue}d--}else if(/\.?md$|markdown/i.test(b.info))d++}
+  b.L.push(l)}
+ if(b)out.push(b);teks();out.forEach(x=>{if(x.code)x.c=x.L.join('\n')});return out}
+const md=t=>pecah(t).map(p=>p.code?codeBlk(p.info+'\n'+p.c):esc(p.t).replace(/`([^`\n]+)`/g,'<code>$1</code>').replace(/\*\*(.+?)\*\*/g,'<b>$1</b>').replace(/\n/g,'<br>')).join('');
+const pagar=c=>'`'.repeat(Math.max(3,...[...String(c).matchAll(/^\s{0,3}(`{3,})/gm)].map(m=>m[1].length+1)));
+function cp(b){salin(codeTxt(b),b)}
 const KG=[{id:'_all',n:'Umum (cadangan)',e:'🔑',r:'dipakai agen yang belum punya key sendiri'},...ALL.map(a=>({id:a.id,n:a.n,e:a.e,r:a.r}))];
 let KMEM=null,PIN='';
 const b64=u=>btoa(String.fromCharCode(...new Uint8Array(u))),unb=t=>Uint8Array.from(atob(t),c=>c.charCodeAt(0));
@@ -399,7 +412,7 @@ async function buka(){if(!LS.hq_keys_enc||KMEM)return true;const p=prompt('Masuk
 const kAll=()=>{if(KMEM)return KMEM;let o=null;try{o=JSON.parse(LS.hq_keys||'null')}catch{}
  if(!o){o={};try{const old=JSON.parse(LS.devstudio_keys||'[]').filter(k=>k&&k.trim());if(old.length)o._all=old}catch{}}return o};
 const keys=id=>{const o=kAll(),own=(o[id]||[]).filter(k=>k&&k.trim());return own.length?own:(o._all||[]).filter(k=>k&&k.trim())};const kI={};
-let STOP=false,AC=null;
+let STOP=false,AC=null,NT=false;
 function stopAI(){STOP=true;if(AC)AC.abort()}
 async function gem({onPart,who,system,text,json,signal,history,imgs:gi}){
  const ks=keys(who),nm=(ALL.find(a=>a.id==who)||{}).n||who;let last='';
@@ -409,14 +422,14 @@ async function gem({onPart,who,system,text,json,signal,history,imgs:gi}){
  for(let a=0;a<ks.length;a++){const i=(k0+a)%ks.length;
   if(STOP)throw new Error('Dihentikan oleh Bos');const ac=AC=new AbortController(),to=setTimeout(()=>ac.abort(),300000);
   try{const res=await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model()}:${onPart?'streamGenerateContent?alt=sse':'generateContent'}`,{method:'POST',signal:ac.signal,headers:{'Content-Type':'application/json','x-goog-api-key':ks[i]},
-   body:JSON.stringify({system_instruction:{parts:[{text:system}]},contents:ct,generationConfig:{maxOutputTokens:32768,...(json?{responseMimeType:'application/json'}:{})}})});
+   body:JSON.stringify({system_instruction:{parts:[{text:system}]},contents:ct,generationConfig:{...(NT?{}:{temperature:0.15}),maxOutputTokens:32768,...(json?{responseMimeType:'application/json'}:{})}})});
    let d={};
    if(res.ok&&onPart){const rd=res.body.getReader(),dec=new TextDecoder();let buf='',txt='',fin='',use;
     const baca=l=>{if(!l.startsWith('data:'))return;const j=JSON.parse(l.slice(5));if(j.error)throw new Error(j.error.message);const cd=j.candidates?.[0];txt+=(cd?.content?.parts||[]).filter(p=>p.text&&!p.thought).map(p=>p.text).join('');fin=cd?.finishReason||fin;use=j.usageMetadata||use;onPart(txt)};
     for(;;){const{done:habis,value}=await rd.read();buf+=dec.decode(value,{stream:!habis});const ls=buf.split('\n');buf=habis?'':ls.pop();ls.forEach(l=>baca(l.trim()));if(habis)break}
     d={candidates:[{content:{parts:[{text:txt}]},finishReason:fin}],usageMetadata:use}}
    else d=await res.json().catch(()=>({}));
-   if(!res.ok){last=d.error?.message||'HTTP '+res.status;if(![401,403,429].includes(res.status)&&res.status<500&&!/API key/i.test(last))throw new Error(last);kI[who]=(i+1)%ks.length;continue}
+   if(!res.ok){last=d.error?.message||'HTTP '+res.status;if(!NT&&res.status==400&&/temperature|sampling/i.test(last)){NT=true;a--;continue}if(![401,403,429].includes(res.status)&&res.status<500&&!/API key/i.test(last))throw new Error(last);kI[who]=(i+1)%ks.length;continue}
    kI[who]=i;const c=d.candidates?.[0];return{text:(c?.content?.parts||[]).filter(p=>p.text&&!p.thought).map(p=>p.text).join(''),tokens:d.usageMetadata?.totalTokenCount||0,finish:c?.finishReason||''};
   }catch(e){if(e.name==='AbortError')throw new Error(STOP?'Dihentikan oleh Bos':'AI tidak menjawab dalam 5 menit, coba lagi');if(!/Failed to fetch|NetworkError/i.test(e.message))throw e;last=e.message}finally{clearTimeout(to)}}
  throw new Error('Semua key gagal: '+last)}
@@ -426,42 +439,38 @@ function addMsg(role,text,who){const a=ALL.find(x=>x.n===who)||RESI,u=role=='u',
 function feed(who,text){const a=ALL.find(x=>x.n===who)||RESI,d=document.createElement('div');d.className='m';
  d.innerHTML=`<div class="s" style="--c:${a.c}">${a.e}</div><div class="t"><b style="font-size:11px">${a.n}</b><br>${esc(text)}<small>${hm()}</small></div>`;$('p1').appendChild(d);$('p1').scrollTop=1e9;
  if(!$('t1').classList.contains('on'))$('dot').style.display='inline-block';bub(a.id,text,3500)}
-function save(r,t,w){H.push({r,t:t.slice(0,150000),w});H=H.slice(-60);let j=JSON.stringify(H);while(j.length>1.6e6&&H.length>2){H.shift();j=JSON.stringify(H)}
- try{LS.hq_hist=j}catch{while(H.length>2){H.shift();try{LS.hq_hist=JSON.stringify(H);break}catch{}}}}
-const facts=()=>LS.hq_facts||'';
+function save(r,t,w){H.push({r,t:t.slice(0,150000),w});H=H.slice(-60);while(JSON.stringify(H).length>1.2e6&&H.length>2)H.shift();P.chatHistory=H;sp()}
+const facts=()=>PS.hq_facts||'';
 const factsTxt=()=>facts()?`\n\n[FAKTA PERMANEN DARI BOS - wajib dipakai persis, jangan diubah atau dikarang]\n${facts()}`:'';
-function saveFacts(a){if(!Array.isArray(a))return;const l=a.map(x=>String(x).trim().slice(0,300)).filter(Boolean).slice(0,60),old=facts().split('\n').filter(Boolean).length;if(l.length&&l.length>=old)LS.hq_facts=l.join('\n')}
-function agentHist(){const out=[];H.slice(0,-1).slice(-20).forEach(x=>{if(x.r=='a'&&x.w==='Resi')return;const role=x.r=='u'?'user':'model',l=out[out.length-1];
- if(l&&l.role==role)l.parts[0].text+='\n\n'+x.t;else out.push({role,parts:[{text:x.t}]})});while(out.length&&out[0].role!='user')out.shift();return out}
-const jGet=()=>{try{return JSON.parse(LS.hq_jurnal||'[]')}catch{return[]}};
+function saveFacts(a){if(!Array.isArray(a))return;const l=a.map(x=>String(x).trim().slice(0,300)).filter(Boolean).slice(0,60),old=facts().split('\n').filter(Boolean).length;if(l.length&&l.length>=old)PS.hq_facts=l.join('\n')}
+const jGet=()=>{try{return JSON.parse(PS.hq_jurnal||'[]').filter(e=>e&&typeof e=='object').map(e=>{const o={n:+e.n||0,ts:+e.ts||0,auto:!!e.auto};['a','id','task','alur','files','ubah','cat'].forEach(k=>o[k]=String(e[k]??''));return o})}catch{return[]}};
 function parseJ(t){const re=/\[\[JURNAL\]\]([\s\S]*?)(?:\[\[\/JURNAL\]\]|$)/i,m=t.match(re),o={};
  if(m){let k=null;m[1].split('\n').forEach(l=>{const x=l.match(/^\s*(Tugas|Alur|File|Perubahan|Catatan)\s*:\s*(.*)$/i);if(x){k=x[1].toLowerCase();o[k]=x[2]}else if(k&&l.trim())o[k]+='\n'+l.trim()})}
  return{clean:t.replace(re,'').trim(),o}}
-const filesOf=t=>[...new Set(t.split('```').filter((_,i)=>i%2).map(p=>fname(p.split('\n')[0])).filter(f=>!/^kode\./.test(f)))];
+const filesOf=t=>[...new Set(pecah(t).filter(p=>p.code).map(p=>fname(p.info)).filter(f=>!/^kode\./.test(f)))];
 function addJ(a,r,o,t){const L=jGet(),e={n:(L.length?L[L.length-1].n:0)+1,ts:Date.now(),a:a.n,id:a.id,task:(o.tugas||r.task||'').slice(0,400),alur:(o.alur||'').slice(0,900),files:(o.file||filesOf(t).join(', ')).slice(0,200),ubah:(o.perubahan||'').slice(0,600),cat:(o.catatan||'').slice(0,400),auto:!Object.keys(o).length};
- L.push(e);try{LS.hq_jurnal=JSON.stringify(L.slice(-40))}catch{}return e}
+ L.push(e);try{PS.hq_jurnal=JSON.stringify(L.slice(-40))}catch{}return e}
 const jTime=ts=>new Date(ts).toLocaleString('id-ID',{day:'2-digit',month:'short',hour:'2-digit',minute:'2-digit'});
 const jBr=x=>esc(x).replace(/\n/g,'<br>');
 function jBody(e){const f=(k,v)=>v?`<p><b>${k}:</b> ${jBr(v)}</p>`:'';return f('Tugas',e.task)+f('Alur kerja',e.alur)+f('File',e.files)+f('Perubahan',e.ubah)+f('Catatan',e.cat)+(e.auto?'<p><i>Agen tidak menulis jurnal, dicatat otomatis dari tugas dan nama file.</i></p>':'')}
 const jCard=e=>`<details class="jn"><summary>📒 Jurnal #${e.n} · ${esc(e.files||'tanpa file')}</summary>${jBody(e)}</details>`;
 function renderJ(){const L=jGet().slice().reverse();$('p2').innerHTML=(L.length?`<button class="jb" onclick="clearJ()" style="align-self:flex-end">🗑 Kosongkan jurnal</button>`:'')+(L.map(e=>{const a=ALL.find(x=>x.id==e.id)||RESI;return `<details class="jn"><summary>${a.e} #${e.n} ${esc(e.a)} · ${jTime(e.ts)}<br><span style="font-weight:400;color:var(--mut)">${esc(e.files||e.task.slice(0,60))}</span></summary>${jBody(e)}<button class="jb" onclick="revJ(${e.n})">✏️ Revisi pekerjaan ini</button></details>`}).join('')||'<div style="color:var(--mut);font-size:12px;padding:8px">Belum ada pekerjaan. Setelah agen selesai bekerja, alur dan hasilnya tercatat di sini.</div>')}
 function revJ(n){const e=jGet().find(x=>x.n==n);if(!e)return;tab(0);const i=$('in');i.value=`Revisi jurnal #${n}${e.files?' (file '+e.files+')':''}: `;i.focus()}
-function clearJ(){if(confirm('Kosongkan seluruh jurnal kerja?')){LS.hq_jurnal='[]';renderJ()}}
+function clearJ(){if(confirm('Kosongkan seluruh jurnal kerja?')){PS.hq_jurnal='[]';renderJ()}}
 const jrnTxt=()=>{const L=jGet().slice(-8);return L.length?`\n\n[JURNAL KERJA - alur dan pekerjaan yang sudah dilakukan; cek ini dulu sebelum mengerjakan atau merevisi]\n`+L.map(e=>`#${e.n} ${e.a} | Tugas: ${e.task} | File: ${e.files||'-'} | Alur: ${e.alur.replace(/\n/g,' ')} | Perubahan: ${e.ubah||'-'} | Catatan: ${e.cat||'-'}`.slice(0,700)).join('\n'):''};
 const jrnShort=()=>jGet().slice(-5).map(e=>`#${e.n} ${e.a}: ${e.task.slice(0,80)} -> ${e.files||'-'}`).join('\n');
-const RULES='ATURAN WAJIB:\n0. Sebelum mengirim kode, periksa ulang: sintaks, tag dan kurung tertutup, id dan nama fungsi cocok, semua tombol berfungsi, tampilan rapi di layar HP, input kosong dan error ditangani. Perbaiki dulu jika ada yang salah.\n1. Pakai seluruh riwayat percakapan. Nama, tanggal, tempat, warna, dan data lain yang sudah Bos berikan JANGAN diubah atau dikarang. Jika data belum ada, tanyakan, jangan mengarang.\n2. Saat Bos minta revisi, ambil KODE TERAKHIR dari percakapan, ubah hanya bagian yang diminta, lalu berikan hasil LENGKAP dari awal sampai akhir (kecuali skill-mu memang PATCH atau Bos minta patch).\n3. Jika Bos minta dibuatkan file, tulis dalam SATU blok kode dengan nama file di baris pembuka, contoh: ```html undangan-nikah.html . Bos bisa menyalin dan mengunduh file itu langsung dari blok kode.\n4. Jika ada gambar referensi desain, tiru tata letak, warna, ornamen, huruf, dan gayanya sedekat mungkin, dan baca teks di gambar dengan teliti.\n5. Ikuti perintah Bos persis. Jangan menambah fitur yang tidak diminta dan jangan mengubah isi yang tidak diminta diubah.\n6. JURNAL KERJA: sebelum mengerjakan atau merevisi, baca [JURNAL KERJA] di atas dan lanjutkan dari file dan alur terakhir. Di AKHIR setiap jawaban yang berisi pekerjaan (bukan obrolan biasa), tulis blok persis format ini:\n[[JURNAL]]\nTugas: satu kalimat apa yang diminta Bos\nAlur: 1) langkah pertama 2) langkah kedua 3) langkah ketiga\nFile: nama-file.ext (baru atau revisi), pisahkan dengan koma\nPerubahan: apa yang ditambah, diubah, atau dihapus\nCatatan: hal yang belum selesai, asumsi, atau saran langkah berikutnya\n[[/JURNAL]]';
+const RULES='ATURAN WAJIB:\n0. Sebelum mengirim kode, periksa ulang: sintaks, tag dan kurung tertutup, id dan nama fungsi cocok, semua tombol berfungsi, tampilan rapi di layar HP, input kosong dan error ditangani. Perbaiki dulu jika ada yang salah.\n1. Pakai memori proyek, kode aktif, dan riwayat. Nama, tanggal, tempat, warna, dan data lain yang sudah Bos berikan JANGAN diubah atau dikarang. Jika data belum ada, tanyakan, jangan mengarang.\n2. Saat Bos minta revisi, ambil KODE TERAKHIR dari percakapan, ubah hanya bagian yang diminta, lalu berikan hasil LENGKAP dari awal sampai akhir (kecuali skill-mu memang PATCH atau Bos minta patch).\n3. Jika Bos minta dibuatkan file, tulis dalam SATU blok kode dengan nama file di baris pembuka, contoh: ```html undangan-nikah.html . Bos bisa menyalin dan mengunduh file itu langsung dari blok kode.\n4. Jika ada gambar referensi desain, tiru tata letak, warna, ornamen, huruf, dan gayanya sedekat mungkin, dan baca teks di gambar dengan teliti.\n5. Ikuti perintah Bos persis. Jangan menambah fitur yang tidak diminta dan jangan mengubah isi yang tidak diminta diubah.';
 function greet(){const t='Halo Bos! Selamat datang di Ilfan Global Tech Network 👋 Ada yang bisa Resi bantu hari ini? Ceritakan kebutuhan coding-nya, nanti Resi antar ke tim di AI Agent Hub, Lantai 1.';addMsg('a',t,'Resi');save('a',t,'Resi')}
-function resetChat(){if(!confirm('Hapus riwayat chat dan koordinasi?'))return;H=[];LS.hq_hist='[]';LS.removeItem('hq_files');$('p0').innerHTML='';$('p1').innerHTML='';greet()}
+function resetChat(){if(!confirm('Hapus riwayat chat dan koordinasi?'))return;H=P.chatHistory=[];P.progressLog='';sp();panel();PS.hq_files='';$('p0').innerHTML='';$('p1').innerHTML='';greet()}
 const sk=a=>(JSON.parse(LS.devstudio_skills||'[]').find(s=>s.cmd===a.cmd)||{}).prompt||a.d;
-const mem=()=>LS.devstudio_mem_content?`\n\n[MEMORI PROYEK: ${LS.devstudio_mem_name||''}]\n${LS.devstudio_mem_content}`:'';
 async function route(full,forced){
- const ctx=H.slice(-8).map(h=>`${h.r=='u'?'Bos':(h.w||'Resi')}: ${h.t.slice(0,700)}`).join('\n');
- const sys=`Kamu Resi, resepsionis kantor AI Ilfan Global Tech Network di lobi GF. Bahasa Indonesia santai tapi sopan, ramah. Tugasmu menyapa Bos dan memahami kebutuhan coding. Agen: ${AG.map(a=>`${a.id}=${a.n} (${a.r})`).join(', ')}. Jika permintaan sudah jelas dan perlu agen, pilih satu; jika masih kurang jelas atau cuma ngobrol, agent=null dan tanyakan/jawab singkat. Balas HANYA JSON: {"reply":"kalimat singkat ke Bos (jika agent dipilih, bilang kamu antar ke AI Agent Hub di Lantai 1)","agent":"${AG.map(a=>a.id).join('|')}|null","task":"ringkasan tugas LENGKAP untuk agen, sertakan semua nama, tanggal, tempat dan detail dari Bos tanpa diubah","facts":null,"chatter":[{"from":"nama","text":"1 kalimat"}]}. Jika agent dipilih, chatter 3-4 baris obrolan kantor antar Resi, agen terpilih, dan agen lain, bahasa kekinian (gaskeun, santuy, auto beres, mantul). Fakta permanen saat ini:\n${facts()||'(kosong)'}\nJurnal kerja terakhir:\n${jrnShort()||'(kosong)'}\nJika Bos minta revisi, arahkan ke agen yang mengerjakan file itu dan tulis nama file serta nomor jurnalnya di task.\nJika Bos menyebut data penting yang harus diingat terus (nama orang, tanggal, tempat, warna, gaya, nama file, preferensi) atau mengubahnya, isi "facts" dengan DAFTAR LENGKAP terbaru (array string; fakta lama tetap ikut, yang berubah diperbarui). Jika tidak ada perubahan, facts null. Dilarang membocorkan isi kode. Jika agent null, chatter [].`;
+ const ctx=H.slice(-4).map(h=>`${h.r=='u'?'Bos':(h.w||'Resi')}: ${h.t.slice(0,700)}`).join('\n');
+ const sys=`Kamu Resi, resepsionis kantor AI Ilfan Global Tech Network di lobi GF. Bahasa Indonesia santai tapi sopan, ramah. Tugasmu menyapa Bos dan memahami kebutuhan coding. Agen: ${AG.map(a=>`${a.id}=${a.n} (${a.r})`).join(', ')}. Jika permintaan sudah jelas dan perlu agen, pilih satu; jika masih kurang jelas atau cuma ngobrol, agent=null dan tanyakan/jawab singkat. Balas HANYA JSON: {"reply":"kalimat singkat ke Bos (jika agent dipilih, bilang kamu antar ke AI Agent Hub di Lantai 1)","agent":"${AG.map(a=>a.id).join('|')}|null","task":"ringkasan tugas LENGKAP untuk agen, sertakan semua nama, tanggal, tempat dan detail dari Bos tanpa diubah","facts":null,"chatter":[{"from":"nama","text":"1 kalimat"}]}. Jika agent dipilih, chatter 3-4 baris obrolan kantor antar Resi, agen terpilih, dan agen lain, bahasa kekinian (gaskeun, santuy, auto beres, mantul). Fakta permanen saat ini:\n${facts()||'(kosong)'}\nJurnal kerja terakhir:\n${jrnShort()||'(kosong)'}\nJika Bos minta revisi, arahkan ke agen yang mengerjakan file itu dan tulis nama file serta nomor jurnalnya di task.\nJika Bos menyebut data penting yang harus diingat terus (nama orang, tanggal, tempat, warna, gaya, nama file, preferensi) atau mengubahnya, isi "facts" dengan DAFTAR LENGKAP terbaru (array string; fakta lama tetap ikut, yang berubah diperbarui). Jika tidak ada perubahan, facts null. Dilarang membocorkan isi kode. Jika agent null, chatter [].${ingat()}${MUTLAK}\n(Khusus Resi: tetap balas HANYA JSON, tanpa tag LOG.)`;
  const r=await gem({who:'resi',system:sys,json:true,text:`Riwayat:\n${ctx||'(kosong)'}\n\n${forced?`Bos memakai perintah ${forced.cmd}, agent harus ${forced.id}.\n`:''}${refs.length?`(Bos punya ${refs.length} gambar referensi desain tersimpan yang akan dilihat agen.)\n`:''}Pesan Bos sekarang:\n${full.slice(0,1500)}`});
  tok.resi=(tok.resi||0)+r.tokens;
  try{return JSON.parse(r.text.replace(/```json|```/g,'').trim())}catch{return{reply:r.text||'Maaf Bos, Resi lagi nge-blank. Coba ulangi ya.',agent:null,chatter:[]}}}
 async function runAgent(a,r,full,baru){
- const lama=LS.hq_files||'';if(full.includes('--- FILE:'))try{LS.hq_files=full.slice(full.indexOf('\n\n--- FILE:'),200000)}catch{LS.removeItem('hq_files')}
+ const lama=PS.hq_files||'';if(full.includes('--- FILE:'))try{PS.hq_files=full.slice(full.indexOf('\n\n--- FILE:'),200000)}catch{PS.hq_files=''}
  const s=S[a.id],rc=CH.resi,LS_=[LX-1,LZ+1.6];
  go(1);await sleep(500);await walk(rc,...LS_,2600);
  go(2);F[2].add(rc);rc.position.set(LS_[0],0,LS_[1]);await sleep(1300);
@@ -472,7 +481,7 @@ async function runAgent(a,r,full,baru){
  const vt=setInterval(()=>{if(!finished)bub(a.id,verbs[vi++%4],1600)},2000);
  const chat=(async()=>{for(const c of(r.chatter||[]).slice(0,5)){feed(c.from,c.text);await sleep(finished?200:2300)}})();
  let live,sisa='';const tampil=t=>{sisa=t;if(!live){live=addMsg('a','',a.n);live.querySelector('.t').style.whiteSpace='pre-wrap'}live.querySelector('.t').textContent=a.n+' sedang menulis…\n'+t.slice(-700);$('p0').scrollTop=1e9};
- try{res=await gem({onPart:tampil,who:a.id,system:`Kamu ${a.n}, agen ${a.r} di kantor AI Ilfan Global Tech Network. Jawab bahasa Indonesia, profesional; penjelasan ringkas tetapi kode selalu lengkap.\n\nKeahlianmu: ${sk(a)}${mem()}${factsTxt()}${jrnTxt()}\n\n${RULES}`,history:baru?agentHist().map(m=>({role:m.role,parts:[{text:m.parts[0].text.replace(/```[\s\S]*?(```|$)/g,'[kode desain lama dihapus]')}]})):agentHist(),imgs:refs,text:`${baru?'PENTING: Bos mengirim GAMBAR REFERENSI BARU. Buat desain dari NOL mengikuti gambar ini (tata letak, warna, ornamen, huruf). Jangan pakai desain lama. Aturan 2 tidak berlaku. Warna dan gaya lama di fakta permanen atau jurnal juga diabaikan. Data teks dari Bos (nama, tanggal, tempat) tetap dipakai. Sebelum kode, sebutkan singkat apa yang kamu lihat di gambar.\n\n':''}${!baru&&refs.length?'(Gambar terlampir adalah referensi lama yang tersimpan; abaikan jika tidak berkaitan dengan tugas ini.)\n':''}${!baru&&!H.slice(-21).some(x=>x.r=='a'&&x.t.includes('```'))?'[KODE TERAKHIR]\n'+([...H].reverse().find(x=>x.r=='a'&&x.t.includes('```'))?.t||'-')+'\n\n':''}Tugas dari Resi: ${r.task||''}\n\nPesan asli Bos:\n${full}${lama&&!full.includes('--- FILE:')&&!baru?'\n\n[LAMPIRAN TERAKHIR DARI BOS; jika di riwayat ada versi kode yang lebih baru, pakai yang lebih baru]'+lama:''}`});
+ try{res=await gem({onPart:tampil,who:a.id,system:`Kamu ${a.n}, agen ${a.r} di kantor AI Ilfan Global Tech Network. Jawab bahasa Indonesia, profesional; tanpa penjelasan panjang.\n\nKeahlianmu: ${sk(a)}${ingat()}${factsTxt()}\n\n${RULES}${MUTLAK}`,history:konteks(baru),imgs:refs,text:`${baru?'PENTING: Bos mengirim GAMBAR REFERENSI BARU. Buat desain dari NOL mengikuti gambar ini (tata letak, warna, ornamen, huruf). Jangan pakai desain lama. Aturan 2 tidak berlaku. Warna dan gaya lama di fakta permanen atau jurnal juga diabaikan. Data teks dari Bos (nama, tanggal, tempat) tetap dipakai.\n\n':''}${!baru&&refs.length?'(Gambar terlampir adalah referensi lama yang tersimpan; abaikan jika tidak berkaitan dengan tugas ini.)\n':''}Tugas dari Resi: ${r.task||''}\n\nPesan asli Bos:\n${full}${lama&&!P.latestCode&&!full.includes('--- FILE:')&&!baru?'\n\n[LAMPIRAN TERAKHIR DARI BOS; jika di riwayat ada versi kode yang lebih baru, pakai yang lebih baru]'+lama:''}`});
   if(!res.text)throw new Error('Respons kosong'+(res.finish?` (${res.finish})`:''))}catch(e){err=e}
  finished=true;if(live)live.remove();clearInterval(tk);clearInterval(vt);await chat;
  if(err){s.st='idle';s.p=0}else{s.st='done';s.p=100;tok[a.id]=(tok[a.id]||0)+res.tokens;done++;LS.hq_tok=JSON.stringify(tok);LS.hq_done=done;bub(a.id,'Beres! ✔',2500)}
@@ -480,34 +489,100 @@ async function runAgent(a,r,full,baru){
  await walk(rc,...LS_,2000);go(1);F[1].add(rc);rc.position.set(LS_[0],0,LS_[1]);await sleep(1300);await walk(rc,HOME[0],HOME[1],2200);
  if(err){if(STOP&&sisa){const t=sisa+(sisa.split('```').length%2?'':'\n```')+'\n\n(dihentikan, belum lengkap)';addMsg('a',t,a.n);save('a',t,a.n)}throw err}
  const pj=parseJ(res.text),t=pj.clean+(res.finish=='MAX_TOKENS'?'\n\n**⚠ Jawaban terpotong. Ketik "lanjutkan".**':'');
- const dm=addMsg('a',`Beres Bos! ${a.n} sudah selesai:\n\n`+t,a.n);save('a',t,a.n);const je=addJ(a,r,pj.o,pj.clean);dm.querySelector('.t small').insertAdjacentHTML('beforebegin',jCard(je));setTimeout(()=>{s.st='idle';s.p=0;paint()},4000)}
+ const dm=addMsg('a',`Beres Bos! ${a.n} sudah selesai:\n\n`+t,a.n);save('a',t,a.n);const je=addJ(a,r,{perubahan:(t.match(/\[LOG:\s*([^\n]*?)\]?\s*$/im)||[])[1]||''},pj.clean);catat(a,pj.clean,full.includes('--- FILE:')?full.slice(full.indexOf('--- FILE:')):'',r.task||'',res.finish!='MAX_TOKENS');dm.querySelector('.t small').insertAdjacentHTML('beforebegin',jCard(je));setTimeout(()=>{s.st='idle';s.p=0;paint()},4000)}
 async function send(){
- if(busy)return;if(muat){alert('Gambar masih diproses, tunggu sebentar.');return}const inp=$('in'),raw=inp.value.trim(),fs=files,ni=imgs;if(!raw&&!fs.length&&!ni.length)return;
+ if(busy)return;if(BASI){alert('Muat ulang tab ini dulu.');return}if(muat){alert('Gambar masih diproses, tunggu sebentar.');return}const inp=$('in'),raw=inp.value.trim(),fs=files,ni=imgs;if(!raw&&!fs.length&&!ni.length)return;
  if(!await buka())return;if(busy)return;
  if(!keys('resi').length){alert('Isi API key untuk Resi (atau bagian Umum) di tombol ⚙.');openM();return}
- const full=raw+fs.map(f=>`\n\n--- FILE: ${f.name} ---\n\`\`\`\n${f.c}\n\`\`\``).join(''),ui=raw+(fs.length?`\n📎 ${fs.length} file terlampir`:'')+(ni.length?`\n🖼 ${ni.length} gambar referensi`:'');
- inp.value='';files=[];imgs=[];if(ni.length){refs=ni.slice(-4);try{LS.hq_refs=JSON.stringify(refs)}catch{refs=refs.slice(-2);try{LS.hq_refs=JSON.stringify(refs)}catch{}}}tags();tab(0);go(1);addMsg('u',ui);save('u',ui);const punya=H[H.length-1];busy=true;STOP=false;$('snd').textContent='Stop';
+ const full=raw+fs.map(f=>`\n\n--- FILE: ${f.name} ---\n${pagar(f.c)}${f.name.replace(/[^\w\- .()\[\]@]/g,'_')}\n${f.c}\n${pagar(f.c)}`).join(''),ui=raw+(fs.length?`\n📎 ${fs.length} file terlampir`:'')+(ni.length?`\n🖼 ${ni.length} gambar referensi`:'');
+ inp.value='';files=[];imgs=[];if(ni.length){refs=ni.slice(-4);try{PS.hq_refs=JSON.stringify(refs)}catch{refs=refs.slice(-2);try{PS.hq_refs=JSON.stringify(refs)}catch{}}}tags();tab(0);go(1);addMsg('u',ui);save('u',ui);const punya=H[H.length-1];busy=true;STOP=false;$('snd').textContent='Stop';
  const ty=addMsg('a','Resi sedang mengetik…','Resi');
  try{const forced=AG.find(a=>raw==a.cmd||raw.startsWith(a.cmd+' ')||raw.startsWith(a.cmd+'\n'));
   const r=await route(full,forced);saveFacts(r.facts);ty.remove();const ag=forced||AG.find(a=>a.id==r.agent);
-  addMsg('a',r.reply||'Siap Bos!','Resi');save('a',r.reply||'','Resi');paint();if(ag)await runAgent(ag,r,full,ni.length>0&&ag.id!='patch'&&/buat|bikin|desain|referensi|seperti|mirip|sesuai/i.test(raw)&&!/revisi|lanjut|error|bug|perbaiki/i.test(raw))
- }catch(e){ty.remove();const x=H.indexOf(punya);if(x>=0&&!STOP){H=H.slice(0,x);try{LS.hq_hist=JSON.stringify(H)}catch{}}inp.value=raw;files=fs;imgs=ni;tags();addMsg('a','Waduh Bos, ada kendala: '+e.message+' (pesan dikembalikan ke kolom input)','Resi')}
+  r.reply=String(r.reply||'Siap Bos!');addMsg('a',r.reply,'Resi');save('a',r.reply,'Resi');paint();if(ag)await runAgent(ag,r,full,ni.length>0&&ag.id!='patch'&&/buat|bikin|desain|referensi|seperti|mirip|sesuai/i.test(raw)&&!/revisi|lanjut|error|bug|perbaiki/i.test(raw))
+ }catch(e){ty.remove();const x=H.indexOf(punya);if(x>=0&&!STOP){H=P.chatHistory=H.slice(0,x);sp()}inp.value=raw;files=fs;imgs=ni;tags();addMsg('a','Waduh Bos, ada kendala: '+e.message+' (pesan dikembalikan ke kolom input)','Resi')}
  finally{busy=false;$('snd').textContent='Kirim';paint()}}
 function shrink(f){return new Promise((ok,no)=>{const u=URL.createObjectURL(f),im=new Image();im.onload=()=>{const k=Math.min(1,1400/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);ok({name:f.name,mime:'image/jpeg',data:c.toDataURL('image/jpeg',.82).split(',')[1]})};im.onerror=()=>{URL.revokeObjectURL(u);no(new Error('gambar tidak terbaca'))};im.src=u})}
 function addFiles(e){[...e.target.files].forEach(f=>{if(f.type.startsWith('image/')){muat++;shrink(f).then(i=>{imgs.push(i);tags()}).catch(()=>alert('Gagal membaca gambar '+f.name)).finally(()=>muat--);return}if(f.size>500000||/\.(pdf|zip|rar|docx?|xlsx?|mp[34])$/i.test(f.name)){alert(f.name+' tidak didukung (hanya teks/kode maks. 500 KB)');return}const r=new FileReader();r.onload=()=>{files.push({name:f.name,c:r.result});tags()};r.readAsText(f)});e.target.value=''}
 function tags(){const a=[];if(files.length)a.push('📎 '+files.map(f=>esc(f.name)).join(', '));if(imgs.length)a.push('🖼 baru: '+imgs.map(f=>esc(f.name)).join(', '));if(refs.length)a.push(`<a style="cursor:pointer;text-decoration:underline" onclick="clearRefs()">🖼 ${refs.length} gambar referensi tersimpan ✕ hapus</a>`);$('tags').innerHTML=a.join(' · ')}
-function clearRefs(){if(!confirm('Hapus gambar referensi yang tersimpan?'))return;refs=[];LS.hq_refs='[]';tags()}
+function clearRefs(){if(!confirm('Hapus gambar referensi yang tersimpan?'))return;refs=[];PS.hq_refs='[]';tags()}
 tags();
 async function openM(){if(!await buka())return;const o=kAll(),m=model(),ml=MODELS.some(x=>x[0]==m)?MODELS:[...MODELS,[m,m]];
  $('mdl').innerHTML=ml.map(x=>`<option value="${x[0]}">${x[1]}</option>`).join('');$('mdl').value=m;
  $('kg').innerHTML=KG.map(g=>`<details class="kd"><summary><span>${g.e} <b>${g.n}</b><small>${g.r}</small></span><i id="kn_${g.id}"></i></summary>${[0,1,2,3,4].map(i=>`<input type="password" data-a="${g.id}" placeholder="API key ${i+1}" autocomplete="off">`).join('')}</details>`).join('');
  $('kg').insertAdjacentHTML('beforeend',`<input type="password" id="pin" placeholder="${PIN?'PIN aktif (isi untuk ganti)':'PIN enkripsi key, min. 6 (opsional)'}" autocomplete="new-password"><label><input type="checkbox" id="pinoff"> Matikan PIN</label>`);
  KG.forEach(g=>{const ar=o[g.id]||[];document.querySelectorAll(`#kg input[data-a="${g.id}"]`).forEach((x,i)=>x.value=ar[i]||'');kCount(g.id)});
-$('mf').value=facts();$('mn').value=LS.devstudio_mem_name||'';$('mc').value=LS.devstudio_mem_content||'';$('mod').style.display='grid'}
+$('mf').value=facts();$('mn').value=P.projectName;$('mc').value=P.projectMemory;$('mod').style.display='grid'}
 function kCount(id){const n=[...document.querySelectorAll(`#kg input[data-a="${id}"]`)].filter(x=>x.value.trim()).length;$('kn_'+id).textContent=n+'/5 key'}
 $('kg').addEventListener('input',e=>{const a=e.target.dataset.a;if(a)kCount(a)});
-function saveM(){{const o={};KG.forEach(g=>{o[g.id]=[...document.querySelectorAll(`#kg input[data-a="${g.id}"]`)].map(x=>x.value.trim())});simpanKunci(o);LS.hq_model=$('mdl').value||DEF_MODEL}LS.hq_facts=$('mf').value.trim();LS.devstudio_mem_name=$('mn').value.trim();LS.devstudio_mem_content=$('mc').value.trim();$('mod').style.display='none'}
+function saveM(){{const o={};KG.forEach(g=>{o[g.id]=[...document.querySelectorAll(`#kg input[data-a="${g.id}"]`)].map(x=>x.value.trim())});simpanKunci(o);LS.hq_model=$('mdl').value||DEF_MODEL}PS.hq_facts=$('mf').value.trim();P.projectName=$('mn').value.trim()||P.projectName;P.projectMemory=$('mc').value.trim();sp();panel();$('mod').style.display='none'}
 $('in').addEventListener('keydown',e=>{if(e.key=='Enter'&&!e.shiftKey&&!matchMedia('(pointer:coarse)').matches){e.preventDefault();send()}});
+/* ===== multi-proyek, versi, backup ===== */
+const jp=(t,d)=>{try{return JSON.parse(t)??d}catch{return d}};
+const baruObj=n=>({id:'p'+Date.now().toString(36),projectName:n,projectMemory:'',latestCode:'',patches:'',versions:[],vn:0,progressLog:'',chatHistory:[],facts:'',journal:'[]',files:'',refs:'[]'});
+const idx=()=>jp(LS.hq_pidx,[]);
+let P;
+let BASI=false;
+function sp(){if(BASI)return false;for(;;){try{LS['hq_p_'+P.id]=JSON.stringify(P);return true}catch{const i=P.versions.findIndex(v=>!v.pin);if(i<0){alert('Penyimpanan browser penuh. Export backup, lalu hapus proyek atau pin yang tidak perlu.');return false}P.versions.splice(i,1)}}}
+function rapi(o,id){const p=baruObj('Proyek');for(const k in p)if(o&&typeof o[k]==typeof p[k]&&Array.isArray(o[k])==Array.isArray(p[k]))p[k]=o[k];p.id=id;
+ p.chatHistory=p.chatHistory.filter(x=>x&&typeof x.t=='string');p.versions=p.versions.filter(v=>v&&typeof v.code=='string').map(v=>({n:+v.n||0,t:String(v.t||''),who:String(v.who||''),pin:!!v.pin,code:v.code,patches:String(v.patches||'')}));return p}
+function muatP(id){const raw=LS['hq_p_'+id],o=jp(raw,null);if(raw&&!o){try{LS['hq_rusak_'+id]=raw}catch{}alert('Data proyek rusak. Salinan mentahnya disimpan di hq_rusak_'+id)}P=rapi(o,id);LS.hq_pid=id}
+addEventListener('storage',e=>{if(BASI||!P||!(e.key===null||e.key=='hq_pidx'||e.key=='hq_p_'+P.id))return;BASI=true;const d=document.createElement('div');d.id='basi';d.style.cssText='position:fixed;left:8px;right:8px;top:8px;z-index:9998;background:#b91c1c;color:#fff;padding:12px;border-radius:10px';d.innerHTML='Proyek ini diubah di tab lain. Tab ini berhenti menyimpan agar tidak menimpa. <button class="ib" style="color:#000" onclick="location.reload()">Muat ulang</button>';document.body.appendChild(d)});
+function tambahP(p){P=p;if(sp()){LS.hq_pidx=JSON.stringify([...idx(),p.id]);LS.hq_pid=p.id}}
+const PS={};[['hq_facts','facts'],['hq_jurnal','journal'],['hq_files','files'],['hq_refs','refs']].forEach(([k,f])=>Object.defineProperty(PS,k,{get:()=>P[f],set:v=>{P[f]=v;sp()}}));
+if(!idx().length){const p=baruObj(LS.devstudio_mem_name||'Proyek 1');Object.assign(p,{projectMemory:LS.devstudio_mem_content||'',chatHistory:jp(LS.hq_hist,[]),facts:LS.hq_facts||'',journal:LS.hq_jurnal||'[]',files:LS.hq_files||'',refs:LS.hq_refs||'[]'});
+ const last=[...p.chatHistory].reverse().find(x=>x.r=='a'&&x.t.includes('```'));if(last)p.latestCode=gabung('',last.t);
+ ['hq_hist','hq_files','hq_refs','hq_jurnal','hq_facts'].forEach(k=>LS.removeItem(k));tambahP(p)}
+else muatP(idx().includes(LS.hq_pid)?LS.hq_pid:idx()[0]);
+function blok(t){return pecah(t).filter(p=>p.code&&p.closed).map(p=>({f:fname(p.info),c:p.c}))}
+function rakit(L){return L.map(b=>pagar(b.c)+b.f+'\n'+b.c+'\n'+pagar(b.c)).join('\n\n')}
+function gabung(lama,teks){const L=blok(lama);blok(teks).forEach(b=>{let i=L.findIndex(x=>x.f==b.f);if(i<0&&/^kode\./.test(b.f)){const e=b.f.split('.').pop(),s=L.filter(x=>x.f.endsWith('.'+e));if(s.length==1){i=L.indexOf(s[0]);b.f=s[0].f}}i<0?L.push(b):L[i]=b});return rakit(L)}
+function catat(a,teks,lampiran,task,utuh){
+ const luar=pecah(teks).filter(p=>!p.code).map(p=>p.t).join('\n'),m=luar.match(/\[LOG:\s*([\s\S]*?)\]\s*(?:$|\n)/i);
+ P.progressLog=(m?m[1]:a.n+': '+task).trim().split('\n').slice(0,3).join('\n').slice(0,400);
+ if(lampiran){P.latestCode=gabung(P.latestCode,lampiran);P.patches=''}
+ const B=blok(teks);
+ if(utuh&&B.length){
+  const lama=blok(P.latestCode),pendek=B.filter(b=>{const o=lama.find(x=>x.f==b.f)||(/^kode\./.test(b.f)&&lama.find(x=>x.f.split('.').pop()==b.f.split('.').pop()));return o&&o.c.length>400&&b.c.length<o.c.length*.5});
+  if(pendek.length&&(a.id=='patch'||!confirm('Kode baru untuk '+pendek.map(b=>b.f).join(', ')+' jauh lebih pendek dari kode aktif.\n\nOK = ganti kode aktif\nBatal = simpan sebagai patch/potongan')))P.patches=(P.patches+'\n\n'+teks).slice(-30000);
+  else{P.latestCode=gabung(P.latestCode,teks);P.patches=''}
+  P.versions.push({n:++P.vn,t:hm(),pin:false,who:a.n,code:P.latestCode,patches:P.patches});
+  while(P.versions.filter(v=>!v.pin).length>20)P.versions.splice(P.versions.findIndex(v=>!v.pin),1)}
+ sp();panel()}
+function konteks(baru){const u=H.map(x=>x.r).lastIndexOf('u'),out=[];
+ const add=(role,text)=>{const l=out[out.length-1];l&&l.role==role?l.parts[0].text+='\n\n'+text:out.push({role,parts:[{text}]})};
+ if(!baru&&P.latestCode)add('user','[KODE AKTIF - dasar yang direvisi. File terlampir di pesan baru lebih diutamakan]\n'+P.latestCode+(P.patches?'\n\n[PATCH SESUDAH KODE DI ATAS, anggap sudah diterapkan]\n'+P.patches:''));
+ H.slice(0,u<0?H.length:u).slice(-4).forEach(x=>add(x.r=='u'?'user':'model',pecah(x.t).map(p=>!p.code?p.t:p.closed?'[kode: lihat KODE AKTIF]':'```'+p.info+'\n'+p.c).join('\n')));
+ while(out.length&&out[0].role!='user')out.shift();return out}
+const ingat=()=>`\n\n[MEMORI PROYEK / DATA TETAP: ${P.projectName}]\n${P.projectMemory||'-'}\n\n[LOG PROGRES]\n${P.progressLog||'-'}`;
+const MUTLAK='\n\nATURAN MUTLAK CODING: Langsung berikan kode inti yang diminta tanpa kata pengantar, tanpa penjelasan panjang, dan tanpa basa-basi. Dilarang menambah fitur, animasi, atau library di luar instruksi. Tulis kode sependek, sebersih, dan seefisien mungkin. Saat revisi, pertahankan 100% kode lama yang sudah benar dan ubah hanya bagian yang diminta. Di baris paling bawah di luar blok kode, tulis tag [LOG: ringkasan perubahan maksimal 2 baris].';
+function buang(i){if(busy)return alert('Tunggu agen selesai.');const L=blok(P.latestCode);if(!L[i]||!confirm('Buang '+L[i].f+' dari kode aktif? Versi lama tetap tersimpan.'))return;L.splice(i,1);P.latestCode=rakit(L);sp();panel()}
+function panel(){$('pfile').innerHTML=blok(P.latestCode).map((b,i)=>`<div class="vr"><span>${esc(b.f)}</span><button class="ib" onclick="buang(${i})">Buang</button></div>`).join('')||'<small>Kosong.</small>';
+ let n=0;for(let i=0;i<LS.length;i++){const k=LS.key(i);n+=k.length+(LS.getItem(k)||'').length}$('puse').textContent='Penyimpanan terpakai: '+(n/1e6).toFixed(2)+' juta karakter'+(n>4e6?' · hampir penuh, segera export backup':'');
+ $('psel').innerHTML=idx().map(id=>`<option value="${id}">${esc((id==P.id?P:jp(LS['hq_p_'+id],{})).projectName||'Proyek')}</option>`).join('');$('psel').value=P.id;$('pmem').value=P.projectMemory;$('plog').textContent=P.progressLog||'Belum ada progres.';
+ $('pver').innerHTML=[...P.versions].reverse().map(v=>`<div class="vr"><span>${v.pin?'⭐ ':''}<b>v.${+v.n}</b> · ${esc(v.t)} · ${esc(v.who)}${v.code===P.latestCode&&v.patches===P.patches?' · aktif':''}</span><button class="ib" onclick="vPin(${+v.n})">${v.pin?'Lepas Pin':'Pin ⭐'}</button><button class="ib" onclick="vRes(${+v.n})">Restore</button><button class="ib" onclick="vCp(${+v.n},this)">Salin</button><button class="ib" onclick="vDl(${+v.n})">Unduh</button></div>`).join('')||'<small>Belum ada versi.</small>'}
+const ver=n=>P.versions.find(v=>v.n==n);
+function vPin(n){ver(n).pin^=1;sp();panel()}
+function vRes(n){if(busy)return alert('Tunggu agen selesai.');const v=ver(n);P.latestCode=v.code;P.patches=v.patches||'';P.progressLog='Kode aktif dikembalikan ke v.'+n;sp();panel()}
+function salin(t,b){const ok=()=>{const a=b.textContent;b.textContent='Tersalin';setTimeout(()=>b.textContent=a,1200)},alt=()=>{const x=document.createElement('textarea');x.value=t;document.body.appendChild(x);x.select();const y=document.execCommand('copy');x.remove();y?ok():alert('Gagal menyalin')};navigator.clipboard?navigator.clipboard.writeText(t).then(ok,alt):alt()}
+function unduh(n,t){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([t],{type:'application/octet-stream'}));a.download=n.replace(/\//g,'_');document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1500)}
+function vCp(n,b){const v=ver(n),L=blok(v.code);salin((L.length==1?L[0].c:v.code)+(v.patches?'\n\n'+v.patches:''),b)}
+function vDl(n){const v=ver(n);blok(v.code).forEach((b,i)=>setTimeout(()=>unduh(b.f,b.c),i*400));if(v.patches)unduh('patch-v'+n+'.txt',v.patches)}
+function tampilP(){H=P.chatHistory;refs=jp(P.refs,[]);files=[];imgs=[];$('p0').innerHTML='';$('p1').innerHTML='';H.forEach(h=>addMsg(h.r,h.t,h.w));tags();renderJ();panel();if(!H.length)greet()}
+function pindah(id){if(busy||muat){panel();return alert('Tunggu proses selesai.')}muatP(id);tampilP()}
+function baruP(){if(busy||muat)return alert('Tunggu proses selesai.');const n=(prompt('Nama proyek baru:')||'').trim();if(!n)return;tambahP(baruObj(n));tampilP()}
+function hapusP(){if(busy||muat)return alert('Tunggu proses selesai.');if(!confirm(`Hapus proyek "${P.projectName}" beserta semua versi dan chat?`))return;LS.removeItem('hq_p_'+P.id);const L=idx().filter(i=>i!=P.id);LS.hq_pidx=JSON.stringify(L);L.length?muatP(L[0]):tambahP(baruObj('Proyek 1'));tampilP()}
+const SET=['hq_keys','hq_keys_enc','hq_model','hq_tok','hq_done','ilfan_ui','devstudio_skills'];
+function expB(){if(!LS.hq_keys_enc&&!confirm('Tanpa PIN, API key tersimpan sebagai teks biasa di file backup. Simpan file di tempat aman dan jangan dibagikan. Lanjutkan?'))return;
+ const set={};SET.forEach(k=>{if(LS[k]!=null)set[k]=LS[k]});if(!set.hq_keys&&!set.hq_keys_enc)set.hq_keys=JSON.stringify(kAll());
+ unduh('ilfan-backup-'+new Date().toISOString().slice(0,10)+'.json',JSON.stringify({app:'ilfan',active:P.id,settings:set,projects:idx().map(i=>jp(LS['hq_p_'+i],null)).filter(Boolean)}))}
+async function impB(e){const f=e.target.files[0];e.target.value='';if(!f)return;if(busy)return alert('Tunggu agen selesai.');
+ const d=jp(await f.text(),null);if(d?.app!='ilfan'||!d.projects?.length||!d.projects.every(p=>/^p\w+$/.test(p.id)&&Array.isArray(p.chatHistory)&&Array.isArray(p.versions)))return alert('File backup tidak valid.');
+ if(!confirm('Ganti SEMUA proyek dan API key di browser ini dengan isi backup?'))return;
+ const keysL=[...SET,'devstudio_keys','hq_pidx','hq_pid',...idx().map(i=>'hq_p_'+i)],lama=keysL.map(k=>[k,LS.getItem(k)]);
+ try{keysL.forEach(k=>LS.removeItem(k));SET.forEach(k=>{if(typeof d.settings?.[k]=='string')LS[k]=d.settings[k]});d.projects.forEach(p=>LS['hq_p_'+p.id]=JSON.stringify(p));LS.hq_pidx=JSON.stringify(d.projects.map(p=>p.id));LS.hq_pid=d.active;location.reload()}
+ catch{d.projects.forEach(p=>LS.removeItem('hq_p_'+p.id));lama.forEach(([k,v])=>v==null?LS.removeItem(k):LS[k]=v);alert('Import gagal: penyimpanan penuh. Data lama dipertahankan.')}}
+$('pmem').addEventListener('input',e=>{P.projectMemory=e.target.value;sp()});
 /* ===== UI dashboard ===== */
 const IC={home:['M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z','M9 22V12h6v10'],inbox:['M22 12h-6l-2 3h-4l-2-3H2','M5.45 5.11L2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z'],grid:['M3 3h7v7H3z','M14 3h7v7h-7z','M14 14h7v7h-7z','M3 14h7v7H3z'],users:['M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2','M9 3a4 4 0 1 0 0 8 4 4 0 0 0 0-8','M23 21v-2a4 4 0 0 0-3-3.87','M16 3.13a4 4 0 0 1 0 7.75'],layers:['M12 2L2 7l10 5 10-5-10-5z','M2 17l10 5 10-5','M2 12l10 5 10-5'],edit:['M12 20h9','M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z'],act:['M22 12h-4l-3 9L9 3l-3 9H2'],bar:['M12 20V10','M18 20V4','M6 20v-4'],pkg:['M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z'],link:['M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71','M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71']};
 const ic=n=>`<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">${IC[n].map(d=>`<path d="${d}"/>`).join('')}</svg>`;
@@ -542,5 +617,5 @@ $('pz').onclick=()=>{PAUSE^=1;$('pz').textContent=PAUSE?'▶':'⏸'};
 $('rpl').onclick=()=>NP.forEach(c=>{const h=c.userData.home;if(!c.userData.walk)c.position.set(h[0],0,h[1])});
 $('aut').onchange=e=>{AUTO=e.target.checked?1:0};$('spd').oninput=e=>{SPD=+e.target.value;$('spv').textContent=SPD.toFixed(1)+'x'};
 setTimeout(()=>$('hint').style.opacity=0,9000);setUI(+LS.ilfan_ui||0);rooms();
-go(0);paint();H.forEach(h=>addMsg(h.r,h.t,h.w));rs();requestAnimationFrame(loop);
+go(0);paint();tampilP();rs();requestAnimationFrame(loop);
 </script></body></html>
